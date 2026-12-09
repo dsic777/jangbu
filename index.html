@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>나만의 빵집 | 판매 장부</title>
+<title>빵집 장부</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6b4226">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="빵집 장부">
 <style>
   :root {
     --brown: #6b4226;
@@ -31,6 +38,24 @@
     border-radius: 0 0 28px 28px;
   }
   #app { flex: 1; display: flex; flex-direction: column; }
+  .head-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+  .head-buttons .logout { margin-top: 0; }
+  .qr-box {
+    margin: auto;
+    width: min(92vw, 480px);
+    max-height: 94vh;
+    padding: 20px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--cream-light);
+    color: var(--brown-dark);
+    text-align: center;
+  }
+  .qr-box::backdrop { background: rgba(0, 0, 0, 0.6); }
+  .qr-box img { display: block; width: 100%; height: auto; max-width: 50vh; margin: 0 auto 12px; border-radius: 12px; }
+  .qr-box .address { font-weight: bold; overflow-wrap: anywhere; word-break: break-all; }
+  .qr-box ul { list-style: none; margin: 8px 0 16px; font-size: 15px; }
+  .qr-box .pay { width: 100%; }
   .logout {
     font: inherit;
     font-size: 15px;
@@ -287,8 +312,23 @@
 <body>
   <header>
     <h1>🥖 나만의 빵집 판매 장부</h1>
-    <button type="button" id="logout" class="logout" hidden>로그아웃</button>
+    <div class="head-buttons">
+      <button type="button" id="open-qr" class="logout">📱 휴대폰으로 열기</button>
+      <button type="button" id="logout" class="logout" hidden>로그아웃</button>
+    </div>
   </header>
+
+  <dialog id="qr-box" class="qr-box" aria-labelledby="qr-title">
+    <h2 id="qr-title">📱 휴대폰으로 열기</h2>
+    <p>휴대폰 카메라로 아래 그림을 비춰 주세요.</p>
+    <img src="qr.png" alt="장부 주소 QR코드" width="888" height="888">
+    <p class="address">https://dsic777.github.io/jangbu/</p>
+    <ul>
+      <li><b>안드로이드(크롬)</b>: 오른쪽 위 ⋮ → 홈 화면에 추가</li>
+      <li><b>아이폰(사파리)</b>: 공유 단추 → 홈 화면에 추가</li>
+    </ul>
+    <form method="dialog"><button class="pay">닫기</button></form>
+  </dialog>
 
   <div id="loading" class="gate loading">불러오는 중이에요…<br>계속 이 글만 보이면 인터넷 연결을 확인해 주세요.</div>
 
@@ -378,6 +418,15 @@
   </footer>
 
   <script>
+    // 휴대폰으로 열기: QR코드를 크게 보여 줍니다.
+    document.getElementById("open-qr").addEventListener("click", () => {
+      document.getElementById("qr-box").showModal();
+    });
+    // 앱으로 설치할 수 있게 서비스 워커를 켭니다.
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(error => console.warn(error));
+    }
+
     const buttons = document.querySelectorAll(".tabs button");
     buttons.forEach(button => {
       button.addEventListener("click", () => {
