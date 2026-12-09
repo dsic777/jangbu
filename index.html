@@ -3,13 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>빵집 장부</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#6b4226">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="빵집 장부">
+<title>나만의 빵집 | 판매 장부</title>
 <style>
   :root {
     --brown: #6b4226;
@@ -36,28 +30,45 @@
     padding: 24px 20px;
     border-radius: 0 0 28px 28px;
   }
-  header h1 { font-size: clamp(24px, 7vw, 32px); }
-  .top { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-  .qr {
-    margin: auto;
-    width: min(92vw, 360px);
-    max-height: 96vh;
-    overflow: auto;
-    padding: 20px;
-    border: 0;
-    border-radius: 24px;
-    background: var(--cream-light);
-    color: var(--brown-dark);
-    text-align: center;
+  #app { flex: 1; display: flex; flex-direction: column; }
+  .logout {
+    font: inherit;
+    font-size: 15px;
+    margin-top: 10px;
+    padding: 4px 18px;
+    border: 2px solid var(--cream-light);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cream-light);
+    cursor: pointer;
   }
-  .qr::backdrop { background: rgba(40, 22, 10, 0.7); }
-  .qr svg { display: block; width: min(100%, 240px, 40vh); height: auto; margin: 0 auto 8px; }
-  .qr .address { font-weight: bold; overflow-wrap: anywhere; word-break: break-all; margin-bottom: 12px; }
-  #app { display: contents; }
-  .login { max-width: 400px; }
-  .login form { display: flex; flex-direction: column; gap: 12px; }
-  .login label { display: flex; flex-direction: column; gap: 4px; font-weight: bold; }
-  .login .message { margin: 0; }
+  .gate { flex: 1; width: 100%; max-width: 400px; margin: 0 auto; padding: 24px 16px; }
+  .loading { text-align: center; }
+  .gate label { display: block; font-weight: bold; margin-bottom: 12px; }
+  .gate input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    font: inherit;
+    padding: 10px 14px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--brown-dark);
+  }
+  .message { color: #b3261e; font-weight: bold; margin-bottom: 12px; }
+  .message:empty { display: none; }
+  .switch {
+    font: inherit;
+    margin-top: 12px;
+    border: 0;
+    background: none;
+    color: var(--brown);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  button:disabled { opacity: 0.6; cursor: wait; }
+  header h1 { font-size: clamp(24px, 7vw, 32px); }
   .tabs {
     position: sticky;
     top: 0;
@@ -136,24 +147,23 @@
     background: var(--line);
   }
   .connected .dot { background: #2e9e4f; }
-  .add { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-  input {
+  .menu-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .field {
     font: inherit;
     min-width: 0;
-    padding: 10px 14px;
+    padding: 8px 14px;
     border: 2px solid var(--line);
     border-radius: 12px;
     background: #fff;
     color: var(--brown-dark);
   }
-  input:focus { outline: none; border-color: var(--brown); }
-  .add .name-input { flex: 2 1 180px; }
-  .add .price-input { flex: 1 1 110px; }
+  .field.name { flex: 3 1 160px; }
+  .field.price { flex: 1 1 110px; }
   .btn {
     font: inherit;
     font-size: 15px;
     font-weight: bold;
-    padding: 8px 14px;
+    padding: 8px 16px;
     border: 2px solid var(--brown);
     border-radius: 999px;
     background: var(--cream-light);
@@ -162,23 +172,29 @@
     white-space: nowrap;
   }
   .btn.main, .btn[aria-pressed="true"] { background: var(--brown); color: var(--cream-light); }
-  .btn.danger { border-color: #b3372b; color: #b3372b; }
-  .btn.danger.sure { background: #b3372b; color: #fff; }
-  .message { color: #b3372b; font-weight: bold; margin-bottom: 8px; }
-  .list { list-style: none; }
-  .list li {
+  .btn.danger { border-color: #b3261e; color: #b3261e; }
+  .menu-list { list-style: none; }
+  .menu-list li {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
     padding: 12px 0;
     border-top: 1px solid var(--line);
   }
-  .info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; overflow-wrap: anywhere; }
-  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-  .actions input { width: 120px; padding: 6px 12px; }
-  .badge { font-size: 13px; font-weight: bold; color: #b3372b; }
+  .info { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+  .info b { margin-right: 10px; }
+  .badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #b3261e;
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+  }
+  .empty { text-align: center; color: var(--brown); padding: 20px 0; }
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
@@ -186,109 +202,113 @@
     align-content: start;
   }
   .card {
-    background: var(--cream);
-    border: 1px solid var(--line);
+    background: #fff;
+    border: 2px solid var(--line);
     border-radius: 16px;
-    padding: 16px 10px;
+    padding: 14px 10px;
     text-align: center;
     overflow-wrap: anywhere;
   }
-  .card strong { display: block; }
-  .card.soldout { opacity: 0.5; }
+  .card b { display: block; }
+  .card .badge { margin-left: 0; }
+  .card.sold-out { background: var(--cream); color: #8a7563; }
+  .cards .empty { grid-column: 1 / -1; }
+  /* ───── 계산대 ───── */
   button.card {
     font: inherit;
-    font-size: 18px;
     color: inherit;
-    min-height: 100px;
-    border: 2px solid var(--brown);
+    min-height: 104px;
     cursor: pointer;
     touch-action: manipulation;
-    user-select: none;
   }
-  button.card:active { background: var(--line); }
-  button.card:disabled { border-color: var(--line); cursor: not-allowed; background: var(--cream); }
-  .cart-list li { justify-content: flex-end; }
-  .cart-list .info { flex: 1 1 100%; justify-content: space-between; }
-  .qty { display: flex; align-items: center; gap: 8px; margin-right: auto; }
-  .qty strong { min-width: 2.5em; text-align: center; font-size: 20px; }
-  .cart-list .btn { min-width: 52px; min-height: 52px; font-size: 18px; touch-action: manipulation; }
-  .cart-list .qty .btn { font-size: 26px; padding: 0; }
-  .pay { min-height: 68px; font-size: 22px; }
-  .pay:disabled { opacity: 0.5; cursor: not-allowed; }
-  .done {
+  button.card b { font-size: 19px; }
+  button.card:active:enabled { background: var(--line); transform: scale(0.97); }
+  button.card:disabled { cursor: default; opacity: 1; }
+  button.card.sold-out { opacity: 0.45; }
+  .cart-list { flex: 1; list-style: none; min-height: 180px; }
+  .cart-list li { padding: 12px 0; border-top: 1px solid var(--line); }
+  .line { display: flex; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
+  .line span { white-space: nowrap; font-weight: bold; }
+  .qty { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .qty .btn { min-width: 52px; min-height: 52px; font-size: 18px; touch-action: manipulation; }
+  .qty .btn:not(.danger) { font-size: 26px; }
+  .qty output { min-width: 40px; text-align: center; font-size: 22px; font-weight: bold; }
+  .qty .danger { margin-left: auto; }
+  .qty .btn:disabled { cursor: default; opacity: 0.4; }
+  .cart .pay { min-height: 68px; font-size: 24px; }
+  .cart .pay:disabled { cursor: default; }
+  .cart .message { margin: 0 0 12px; }
+  .cart .message:empty { display: none; }
+  .toast {
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    z-index: 2;
-    padding: 28px 44px;
+    z-index: 10;
+    padding: 24px 40px;
     border-radius: 24px;
     background: var(--brown-dark);
     color: var(--cream-light);
-    font-size: 30px;
+    font-size: 28px;
     font-weight: bold;
+    text-align: center;
     white-space: nowrap;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     pointer-events: none;
   }
-  .date-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
-  .date-bar .btn { min-height: 48px; }
-  .date-bar input { min-height: 48px; }
-  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-  .stats { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; margin-bottom: 24px; }
-  .stat {
-    background: var(--cream);
-    border: 1px solid var(--line);
+  .toast:empty { display: none; }
+  /* ───── 매출 ───── */
+  .dates { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .dates .field { flex: 1 1 160px; }
+  .dates .btn:disabled { cursor: default; opacity: 0.4; }
+  .stats { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-bottom: 24px; }
+  .stats p {
+    background: #fff;
+    border: 2px solid var(--line);
     border-radius: 16px;
-    padding: 16px 10px;
+    padding: 14px 10px;
     text-align: center;
+    font-weight: bold;
   }
-  .stat strong { display: block; font-size: clamp(32px, 9vw, 56px); line-height: 1.3; color: var(--brown); overflow-wrap: anywhere; }
-  h3 { font-size: 19px; margin: 8px 0; }
-  table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
-  th, td { padding: 10px 6px; border-top: 1px solid var(--line); text-align: right; }
-  th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; }
-  td { font-size: 22px; font-weight: bold; }
-  td:first-child { font-size: 18px; }
-  tfoot td { border-top: 2px solid var(--brown); }
-  .sale-list .info { flex: 1 1 220px; }
-  .sale-list .amount { font-size: 24px; }
-  .sale-list .what { flex: 1 1 100%; }
-  .sale-list .btn { min-height: 48px; }
+  .stats strong { display: block; font-size: clamp(30px, 9vw, 52px); line-height: 1.3; color: var(--brown); overflow-wrap: anywhere; }
+  h3 { font-size: 19px; margin: 24px 0 8px; }
+  .item-table { width: 100%; border-collapse: collapse; }
+  .item-table th, .item-table td { padding: 10px 4px; border-bottom: 1px solid var(--line); text-align: right; }
+  .item-table th:first-child, .item-table td:first-child { text-align: left; overflow-wrap: anywhere; }
+  .item-table td { font-size: 20px; font-weight: bold; }
+  .item-table td:not(:first-child) { white-space: nowrap; }
+  .sale-info .line { justify-content: flex-start; flex-wrap: wrap; }
+  .sale-info .line span { font-size: 22px; }
   @media (max-width: 640px) {
-    .register, .stats { grid-template-columns: 1fr; }
+    .register { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
   <header>
-    <div class="top">
-      <button type="button" class="btn" id="qr-open">📱 휴대폰으로 열기</button>
-      <button type="button" class="btn" id="logout" hidden>로그아웃</button>
-    </div>
     <h1>🥖 나만의 빵집 판매 장부</h1>
+    <button type="button" id="logout" class="logout" hidden>로그아웃</button>
   </header>
 
-  <dialog class="qr" id="qr" aria-labelledby="qr-title">
-    <h2 id="qr-title">📱 휴대폰으로 열기</h2>
-    <p>휴대폰 카메라로 아래 그림을 비춰 주세요</p>
-    <svg viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="장부 주소 QR코드"><rect width="100%" height="100%" fill="#fff"/><path d="M4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM15 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM27 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM4 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM18 6h1v1h-1zM21 6h1v1h-1zM23 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM22 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM29 7h1v1h-1zM30 7h1v1h-1zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM16 8h1v1h-1zM21 8h1v1h-1zM22 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM28 10h1v1h-1zM29 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM32 10h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM17 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM24 11h1v1h-1zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM21 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM32 12h1v1h-1zM6 13h1v1h-1zM7 13h1v1h-1zM17 13h1v1h-1zM18 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM26 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM13 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM26 14h1v1h-1zM28 14h1v1h-1zM32 14h1v1h-1zM6 15h1v1h-1zM9 15h1v1h-1zM11 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM16 15h1v1h-1zM18 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM32 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM22 16h1v1h-1zM24 16h1v1h-1zM31 16h1v1h-1zM6 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM19 18h1v1h-1zM22 18h1v1h-1zM26 18h1v1h-1zM29 18h1v1h-1zM30 18h1v1h-1zM32 18h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM22 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM32 19h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM9 20h1v1h-1zM10 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM21 20h1v1h-1zM23 20h1v1h-1zM31 20h1v1h-1zM4 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM19 21h1v1h-1zM21 21h1v1h-1zM22 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM29 21h1v1h-1zM31 21h1v1h-1zM32 21h1v1h-1zM6 22h1v1h-1zM10 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM15 22h1v1h-1zM19 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM28 22h1v1h-1zM30 22h1v1h-1zM32 22h1v1h-1zM7 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM27 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM4 24h1v1h-1zM5 24h1v1h-1zM8 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM13 24h1v1h-1zM15 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM29 24h1v1h-1zM32 24h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM32 25h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM7 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM18 26h1v1h-1zM19 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM32 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM32 27h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM12 28h1v1h-1zM15 28h1v1h-1zM17 28h1v1h-1zM21 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM7 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM21 29h1v1h-1zM22 29h1v1h-1zM27 29h1v1h-1zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM7 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM14 30h1v1h-1zM17 30h1v1h-1zM18 30h1v1h-1zM19 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM25 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM31 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM13 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM16 31h1v1h-1zM18 31h1v1h-1zM21 31h1v1h-1zM24 31h1v1h-1zM27 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM32 31h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM7 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM16 32h1v1h-1zM17 32h1v1h-1zM21 32h1v1h-1zM24 32h1v1h-1zM26 32h1v1h-1zM27 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1z" fill="#000"/></svg>
-    <p class="address">https://dsic777.github.io/jangbu/</p>
-    <form method="dialog"><button class="btn main">닫기</button></form>
-  </dialog>
+  <div id="loading" class="gate loading">불러오는 중이에요…<br>계속 이 글만 보이면 인터넷 연결을 확인해 주세요.</div>
 
-  <main class="login" id="login">
-    <section class="panel">
-      <h2>🔒 사장님 로그인</h2>
-      <form id="login-form">
-        <label>이메일<input type="email" id="login-email" autocomplete="username" required></label>
-        <label>비밀번호<input type="password" id="login-password" autocomplete="current-password" required></label>
-        <p class="message" id="login-message" role="alert" hidden></p>
-        <button type="submit" class="pay" id="login-button" disabled>확인하는 중…</button>
-      </form>
-    </section>
-  </main>
+  <div id="login" class="gate" hidden>
+    <form id="login-form" class="panel" novalidate>
+      <h2 id="login-title">로그인</h2>
+      <label>이메일
+        <input type="email" id="email" autocomplete="username">
+      </label>
+      <label>비밀번호
+        <input type="password" id="password" autocomplete="current-password">
+      </label>
+      <p id="message" class="message" role="alert"></p>
+      <button type="submit" id="submit" class="pay">로그인</button>
+      <button type="button" id="switch" class="switch">처음이신가요? 가입하기</button>
+    </form>
+  </div>
 
   <div id="app" hidden>
+
   <nav class="tabs" aria-label="화면 고르기">
     <button type="button" data-screen="register" aria-pressed="true">🧾 계산대</button>
     <button type="button" data-screen="sales" aria-pressed="false">💰 오늘 매출</button>
@@ -299,68 +319,65 @@
     <div id="register" class="screen register">
       <section class="panel">
         <h2>🍞 메뉴</h2>
-        <div class="slot" id="register-empty">메뉴를 불러오는 중이에요</div>
-        <div class="cards" id="register-menu"></div>
+        <div id="menu-cards" class="cards"></div>
       </section>
       <section class="panel cart">
         <h2>🛒 담은 것</h2>
-        <div class="slot" id="cart-empty">아직 담은 빵이 없어요</div>
-        <ul class="list cart-list" id="cart-list"></ul>
-        <p class="total"><span>합계</span><strong id="total">0원</strong></p>
-        <p class="message" id="cart-message" role="alert" hidden></p>
-        <button type="button" class="pay" id="pay" disabled>계산하기</button>
+        <div id="cart-empty" class="slot">아직 담은 빵이 없어요</div>
+        <ul id="cart-list" class="cart-list" hidden></ul>
+        <p class="total"><span>합계</span><strong id="cart-total">0원</strong></p>
+        <p id="cart-message" class="message" role="alert"></p>
+        <button type="button" id="pay" class="pay" disabled>계산하기</button>
       </section>
     </div>
 
     <section id="sales" class="screen panel" hidden>
       <h2 id="sales-title">💰 오늘 매출</h2>
-      <div class="date-bar">
-        <button type="button" class="btn" id="prev-day">◀ 전날</button>
-        <input type="date" id="sales-date" aria-label="볼 날짜">
-        <button type="button" class="btn" id="next-day">다음날 ▶</button>
-        <button type="button" class="btn" id="today">오늘</button>
+      <div class="dates">
+        <button type="button" id="prev-day" class="btn">◀ 전날</button>
+        <input type="date" id="sales-date" class="field" aria-label="볼 날짜">
+        <button type="button" id="next-day" class="btn">다음날 ▶</button>
+        <button type="button" id="today" class="btn">오늘</button>
       </div>
-      <p class="message" id="sales-message" role="alert" hidden></p>
-      <div class="slot" id="sales-empty">판매 기록을 불러오는 중이에요</div>
+      <p id="sales-message" class="message" role="alert"></p>
+      <p id="sales-status" class="empty" role="status"></p>
       <div id="sales-body" hidden>
         <div class="stats">
-          <p class="stat">총매출<strong id="sales-total"></strong></p>
-          <p class="stat">판매 건수<strong id="sales-count"></strong></p>
+          <p>총매출<strong id="sales-total">0원</strong></p>
+          <p>판매 건수<strong id="sales-count">0건</strong></p>
         </div>
-        <h3>🍞 품목별</h3>
-        <table>
-          <thead><tr><th scope="col">품목</th><th scope="col">개수</th><th scope="col">금액</th></tr></thead>
-          <tbody id="item-rows"></tbody>
-          <tfoot id="item-sum"></tfoot>
-        </table>
-        <h3>🧾 판매 목록</h3>
-        <ul class="list sale-list" id="sale-list"></ul>
+        <div id="sales-detail">
+          <h3>품목별</h3>
+          <table class="item-table">
+            <thead><tr><th scope="col">품목</th><th scope="col">개수</th><th scope="col">금액</th></tr></thead>
+            <tbody id="item-rows"></tbody>
+          </table>
+          <h3>판매 목록</h3>
+          <ul id="sale-list" class="menu-list"></ul>
+        </div>
       </div>
     </section>
 
     <section id="menu" class="screen panel" hidden>
       <h2>📋 메뉴</h2>
-      <form class="add" id="add-form" autocomplete="off">
-        <input class="name-input" id="add-name" placeholder="메뉴 이름" aria-label="메뉴 이름" maxlength="30">
-        <input class="price-input" id="add-price" placeholder="가격(원)" aria-label="가격(원)" inputmode="numeric">
-        <button type="submit" class="btn main" id="add-button" disabled>메뉴 넣기</button>
+      <form id="menu-form" class="menu-form" novalidate>
+        <input type="text" id="menu-name" class="field name" placeholder="메뉴 이름" aria-label="메뉴 이름" maxlength="30" autocomplete="off">
+        <input type="text" id="menu-price" class="field price" placeholder="가격(원)" aria-label="가격(원)" inputmode="numeric" autocomplete="off">
+        <button type="submit" class="btn main">넣기</button>
       </form>
-      <p class="message" id="message" role="alert" hidden></p>
-      <div class="slot" id="list-empty">메뉴를 불러오는 중이에요</div>
-      <ul class="list" id="menu-list"></ul>
+      <p id="menu-message" class="message" role="alert"></p>
+      <ul id="menu-list" class="menu-list"></ul>
     </section>
   </main>
+  </div>
 
-  <div role="status"><div class="done" id="done" hidden>✅ 계산 완료</div></div>
+  <div id="toast" class="toast" role="status"></div>
 
   <footer>
     <p id="firebase-status"><span class="dot" aria-hidden="true"></span><span class="text">Firebase 연결 안 됨</span></p>
   </footer>
-  </div>
 
   <script>
-    document.getElementById("qr-open").addEventListener("click", () => document.getElementById("qr").showModal());
-
     const buttons = document.querySelectorAll(".tabs button");
     buttons.forEach(button => {
       button.addEventListener("click", () => {
@@ -375,11 +392,12 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
     import {
-      getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, signOut
     } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
     import {
-      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot,
-      query, where, orderBy
+      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy, where, serverTimestamp, runTransaction
     } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -391,45 +409,80 @@
       appId: "1:1018944571605:web:71cb8fcbf025f6a495fa5c"
     };
 
-    const $ = id => document.getElementById(id);
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-    const menusRef = collection(db, "menus");
-    const salesRef = collection(db, "sales");
 
+    // Firebase가 시작되면 초록 점을 켭니다.
+    const status = document.getElementById("firebase-status");
+    status.classList.add("connected");
+    status.querySelector(".text").textContent = "Firebase 연결됨";
+
+    const $ = id => document.getElementById(id);
+    let signingUp = false;
+
+    const errors = {
+      "auth/invalid-credential": "이메일 또는 비밀번호가 틀렸어요.",
+      "auth/wrong-password": "비밀번호가 틀렸어요.",
+      "auth/user-not-found": "가입하지 않은 이메일이에요.",
+      "auth/invalid-email": "이메일 주소를 다시 확인해 주세요.",
+      "auth/email-already-in-use": "이미 가입한 이메일이에요. 로그인해 주세요.",
+      "auth/weak-password": "비밀번호는 6글자 이상으로 정해 주세요.",
+      "auth/password-does-not-meet-requirements": "비밀번호를 더 길고 복잡하게 정해 주세요.",
+      "auth/too-many-requests": "여러 번 틀렸어요. 잠시 뒤에 다시 해 주세요.",
+      "auth/network-request-failed": "인터넷 연결을 확인해 주세요.",
+      "auth/user-disabled": "사용이 중지된 계정이에요.",
+      "auth/operation-not-allowed": "Firebase에서 이메일/비밀번호 로그인이 꺼져 있어요.",
+      "auth/configuration-not-found": "Firebase에서 로그인 기능을 아직 켜지 않았어요.",
+      "auth/admin-restricted-operation": "지금은 새로 가입할 수 없어요."
+    };
+
+    function setMode(signUp) {
+      signingUp = signUp;
+      $("login-title").textContent = signUp ? "가입하기" : "로그인";
+      $("submit").textContent = signUp ? "가입하기" : "로그인";
+      $("switch").textContent = signUp ? "이미 가입했어요. 로그인" : "처음이신가요? 가입하기";
+      $("password").autocomplete = signUp ? "new-password" : "current-password";
+      $("password").placeholder = signUp ? "6글자 이상" : "";
+      $("message").textContent = "";
+    }
+
+    $("switch").addEventListener("click", () => setMode(!signingUp));
+
+    $("login-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const email = $("email").value.trim();
+      const password = $("password").value;
+      if (!email || !password) {
+        $("message").textContent = "이메일과 비밀번호를 모두 적어 주세요.";
+        return;
+      }
+      $("message").textContent = "";
+      $("submit").disabled = $("switch").disabled = true;
+      try {
+        const action = signingUp ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
+        await action(auth, email, password);
+      } catch (error) {
+        $("message").textContent = errors[error.code]
+          || (signingUp ? "가입하지 못했어요. " : "로그인하지 못했어요. ") + "(" + error.code + ")";
+      } finally {
+        $("submit").disabled = $("switch").disabled = false;
+      }
+    });
+
+    $("logout").addEventListener("click", () => signOut(auth));
+
+    // ───── 메뉴 ─────
+    // Firestore의 "menus"에 저장하고, 바뀔 때마다 두 화면을 다시 그립니다.
+    const menusRef = collection(db, "menus");
     let menus = [];
     let loaded = false;
-    let editing = null;      // 가격을 고치는 중인 메뉴 { id, value }
-    let deletingId = null;   // 「정말 지우기」를 기다리는 메뉴
-    const cart = new Map();  // 담은 것: 메뉴 id → 수량
-    let paying = false;      // 판매 기록을 저장하는 중
-    let doneTimer;
+    let loadError = "";
+    let stopMenus = null;
+    let editing = null;   // 고치는 중: { id, name, price }
+    let deleting = null;  // 지우기를 한 번 누른 메뉴 id
 
-    const won = price => price.toLocaleString("ko-KR") + "원";
-
-    // "3,500원"처럼 적어도 받아 줍니다. 숫자가 아니면 null.
-    function parsePrice(text) {
-      const digits = text.replace(/[,\s원]/g, "");
-      return /^\d{1,7}$/.test(digits) ? Number(digits) : null;
-    }
-
-    function showMessage(text) {
-      $("message").textContent = text;
-      $("message").hidden = !text;
-    }
-
-    function explain(error) {
-      return error.code === "permission-denied"
-        ? "데이터베이스가 막혀 있어요. Firebase 콘솔의 Firestore 규칙을 확인해 주세요."
-        : "저장하거나 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";
-    }
-
-    // 저장은 기다리지 않아도 화면에 바로 반영됩니다. 실패하면 알려 줍니다.
-    function save(promise) {
-      showMessage("");
-      promise.catch(error => showMessage(explain(error)));
-    }
+    const won = price => Number(price).toLocaleString("ko-KR") + "원";
 
     function el(tag, className, text) {
       const node = document.createElement(tag);
@@ -439,438 +492,504 @@
     }
 
     function button(text, className, onClick) {
-      const node = el("button", "btn " + className, text);
+      const node = el("button", className, text);
       node.type = "button";
       node.addEventListener("click", onClick);
       return node;
     }
 
-    function row(menu) {
-      const item = el("li");
-      const info = el("div", "info");
-      info.append(el("strong", "", menu.name), el("span", "", won(menu.price)));
-      if (menu.soldOut) info.append(el("span", "badge", "품절"));
-      const actions = el("div", "actions");
+    function showMenuMessage(text) {
+      $("menu-message").textContent = text;
+    }
 
+    // 이름과 가격이 올바른지 확인합니다.
+    function check(nameText, priceText) {
+      const name = nameText.trim();
+      const digits = priceText.replace(/[,원\s]/g, "");
+      const price = Number(digits);
+      if (!name) return { error: "메뉴 이름을 적어 주세요." };
+      if (!/^\d+$/.test(digits) || price < 1 || price > 1000000) {
+        return { error: "가격은 1원부터 1,000,000원까지 숫자로 적어 주세요." };
+      }
+      if (menus.some(m => m.name === name && m.id !== editing?.id)) {
+        return { error: "같은 이름의 메뉴가 이미 있어요." };
+      }
+      return { name, price };
+    }
+
+    // 화면에는 바로 반영되므로, 서버 저장이 실패했을 때만 알려 줍니다.
+    function save(promise) {
+      showMenuMessage("");
+      promise.catch(error => showMenuMessage(
+        error.code === "permission-denied"
+          ? "저장할 권한이 없어요. Firestore 보안 규칙을 확인해 주세요."
+          : "저장하지 못했어요. (" + error.code + ")"
+      ));
+    }
+
+    function editRow() {
+      const form = el("form", "menu-form info");
+      form.noValidate = true;
+      const name = el("input", "field name");
+      const price = el("input", "field price");
+      name.value = editing.name;
+      price.value = editing.price;
+      name.maxLength = 30;
+      price.inputMode = "numeric";
+      name.setAttribute("aria-label", "메뉴 이름");
+      price.setAttribute("aria-label", "가격(원)");
+      name.addEventListener("input", () => editing.name = name.value);
+      price.addEventListener("input", () => editing.price = price.value);
+
+      const submit = el("button", "btn main", "저장");
+      submit.type = "submit";
+      form.append(name, price, submit, button("취소", "btn", () => {
+        editing = null;
+        showMenuMessage("");
+        render();
+      }));
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const result = check(editing.name, editing.price);
+        if (result.error) return showMenuMessage(result.error);
+        const id = editing.id;
+        editing = null;
+        save(updateDoc(doc(menusRef, id), { name: result.name, price: result.price }));
+        render();
+      });
+      return form;
+    }
+
+    function menuRow(menu) {
+      const row = el("li");
       if (editing?.id === menu.id) {
-        const form = el("form", "actions");
-        const input = el("input");
-        input.id = "edit-price";
-        input.value = editing.value;
-        input.inputMode = "numeric";
-        input.setAttribute("aria-label", menu.name + " 새 가격");
-        input.addEventListener("input", () => { editing.value = input.value; });
-        const ok = el("button", "btn main", "저장");
-        ok.type = "submit";
-        form.append(input, ok, button("취소", "", () => { editing = null; render(); }));
-        form.addEventListener("submit", event => {
-          event.preventDefault();
-          const price = parsePrice(input.value);
-          if (price === null) return showMessage("가격은 숫자로 적어 주세요.");
-          editing = null;
-          save(updateDoc(doc(menusRef, menu.id), { price }));
-          render();
-        });
-        actions.append(form);
-      } else {
-        const soldOut = button(menu.soldOut ? "품절 끄기" : "품절 켜기", "", () => {
-          save(updateDoc(doc(menusRef, menu.id), { soldOut: !menu.soldOut }));
-        });
-        soldOut.setAttribute("aria-pressed", String(menu.soldOut));
-        const sure = deletingId === menu.id;
-        actions.append(
-          button("가격 고치기", "", () => {
-            editing = { id: menu.id, value: String(menu.price) };
-            deletingId = null;
-            render();
-            $("edit-price").select();
-          }),
-          soldOut,
-          button(sure ? "정말 지우기" : "지우기", sure ? "danger sure" : "danger", () => {
-            if (sure) {
-              deletingId = null;
-              save(deleteDoc(doc(menusRef, menu.id)));
-            } else {
-              deletingId = menu.id;
-              render();
-            }
-          })
-        );
-        if (sure) actions.append(button("취소", "", () => { deletingId = null; render(); }));
+        row.append(editRow());
+        return row;
       }
 
-      item.append(info, actions);
-      return item;
+      const info = el("div", "info");
+      info.append(el("b", "", menu.name), el("span", "", won(menu.price)));
+      if (menu.soldOut) info.append(el("span", "badge", "품절"));
+      row.append(info);
+
+      if (deleting === menu.id) {
+        row.append(
+          el("span", "", "정말 지울까요?"),
+          button("지우기", "btn danger", () => {
+            deleting = null;
+            save(deleteDoc(doc(menusRef, menu.id)));
+          }),
+          button("취소", "btn", () => { deleting = null; render(); })
+        );
+        return row;
+      }
+
+      const soldOut = button(menu.soldOut ? "품절 끄기" : "품절 켜기", "btn", () => {
+        save(updateDoc(doc(menusRef, menu.id), { soldOut: !menu.soldOut }));
+      });
+      soldOut.setAttribute("aria-pressed", String(!!menu.soldOut));
+      row.append(
+        soldOut,
+        button("고치기", "btn", () => {
+          editing = { id: menu.id, name: menu.name, price: String(menu.price) };
+          deleting = null;
+          showMenuMessage("");
+          render();
+          $("menu-list").querySelector(".field.price").select();
+        }),
+        button("지우기", "btn danger", () => {
+          deleting = menu.id;
+          editing = null;
+          render();
+        })
+      );
+      return row;
     }
 
     function card(menu) {
-      const node = el("button", menu.soldOut ? "card soldout" : "card");
-      node.type = "button";
-      node.disabled = menu.soldOut;
-      node.dataset.id = menu.id;
-      node.append(el("strong", "", menu.name), el("span", "", won(menu.price)));
-      if (menu.soldOut) node.append(el("div", "badge", "품절"));
-      node.addEventListener("click", () => changeQty(menu.id, 1));
+      const node = button("", menu.soldOut ? "card sold-out" : "card", () => addToCart(menu.id));
+      node.dataset.key = "add " + menu.id;
+      node.disabled = !!menu.soldOut || paying;
+      node.append(el("b", "", menu.name), el("span", "", won(menu.price)));
+      if (menu.soldOut) node.append(el("br"), el("span", "badge", "품절"));
       return node;
     }
 
+    // ───── 계산대 ─────
+    // 담은 것은 { 메뉴 id → 수량 }만 기억하고, 이름과 가격은 지금 메뉴에서 읽습니다.
+    const salesRef = collection(db, "sales");
+    const cart = new Map();
+    let paying = false;
+    let session = 0;      // 로그아웃하면 올려서, 늦게 끝난 저장은 무시합니다.
+    let toastTimer = null;
+
     function showCartMessage(text) {
       $("cart-message").textContent = text;
-      $("cart-message").hidden = !text;
     }
 
-    // 수량이 0이 되면 담은 것에서 뺍니다. 저장하는 동안에는 바꾸지 않습니다.
-    function changeQty(id, step) {
-      if (paying) return;
-      const qty = (cart.get(id) || 0) + step;
-      if (qty > 0) cart.set(id, qty);
-      else cart.delete(id);
-      showCartMessage("");
-      $("done").hidden = true;
-      renderCart();
-    }
-
-    // 담은 것을 지금 메뉴의 이름·가격으로 바꿔 줍니다.
     function cartItems() {
       return [...cart].map(([id, qty]) => {
-        const { name, price } = menus.find(menu => menu.id === id);
+        const { name, price } = menus.find(m => m.id === id);
         return { id, name, price, qty };
       });
     }
 
     const sum = items => items.reduce((total, item) => total + item.price * item.qty, 0);
 
-    function cartRow({ id, name, price, qty }) {
-      const item = el("li");
-      const info = el("div", "info");
-      info.append(el("strong", "", name), el("span", "", won(price * qty)));
-      const control = (text, className, label, onClick) => {
-        const node = button(text, className, onClick);
-        node.setAttribute("aria-label", name + " " + label);
-        node.disabled = paying;
+    function addToCart(id) {
+      cart.set(id, Math.min((cart.get(id) || 0) + 1, 99));
+      showCartMessage("");
+      render();
+    }
+
+    function changeQty(id, qty) {
+      if (qty) cart.set(id, qty);
+      else cart.delete(id);
+      showCartMessage("");
+      render();
+    }
+
+    function cartRow(item) {
+      const row = el("li");
+      const line = el("div", "line");
+      line.append(el("b", "", item.name), el("span", "", won(item.price * item.qty)));
+
+      const control = (text, label, className, key, disabled, qty) => {
+        const node = button(text, className, () => changeQty(item.id, qty));
+        node.setAttribute("aria-label", item.name + " " + label);
+        node.dataset.key = key + " " + item.id;
+        node.disabled = disabled || paying;
         return node;
       };
-      const stepper = el("div", "qty");
-      stepper.append(
-        control("−", "", "하나 줄이기", () => changeQty(id, -1)),
-        el("strong", "", qty + "개"),
-        control("+", "", "하나 늘리기", () => changeQty(id, 1))
+      const qty = el("div", "qty");
+      qty.append(
+        control("−", "하나 줄이기", "btn", "minus", item.qty <= 1, item.qty - 1),
+        el("output", "", item.qty),
+        control("+", "하나 늘리기", "btn", "plus", item.qty >= 99, item.qty + 1),
+        control("빼기", "빼기", "btn danger", "remove", false, 0)
       );
-      item.append(info, stepper, control("빼기", "danger", "빼기", () => changeQty(id, -qty)));
-      return item;
+      row.append(line, qty);
+      return row;
     }
 
     function renderCart() {
       const items = cartItems();
-      $("cart-list").replaceChildren(...items.map(cartRow));
       $("cart-empty").hidden = items.length > 0;
-      $("total").textContent = won(sum(items));
-      $("pay").disabled = paying || !items.length;
+      $("cart-list").hidden = items.length === 0;
+      $("cart-list").replaceChildren(...items.map(cartRow));
+      $("cart-total").textContent = won(sum(items));
+      $("pay").disabled = paying || items.length === 0;
       $("pay").textContent = paying ? "저장하는 중…" : "계산하기";
     }
 
-    // 서버에 저장된 것을 확인한 뒤에 비웁니다. 실패하면 담은 것은 그대로 남습니다.
-    async function pay() {
-      if (paying || !cart.size) return;
-      if (!navigator.onLine) return showCartMessage("인터넷이 끊겨 있어요. 연결한 뒤 다시 눌러 주세요.");
-      const items = cartItems().map(({ name, price, qty }) => ({ name, price, qty }));
-      paying = true;
-      showCartMessage("");
-      renderCart();
-      const slow = setTimeout(() => {
-        showCartMessage("저장이 늦어지고 있어요. 이 창을 닫지 말고 인터넷 연결을 확인해 주세요.");
-      }, 8000);
-      try {
-        await addDoc(salesRef, { soldAt: Date.now(), items, total: sum(items) });
-        cart.clear();
-        showCartMessage("");
-        $("done").hidden = false;
-        clearTimeout(doneTimer);
-        doneTimer = setTimeout(() => { $("done").hidden = true; }, 1500);
-      } catch (error) {
-        showCartMessage(explain(error));
-      } finally {
-        clearTimeout(slow);
-        paying = false;
-        renderCart();
-      }
-    }
-
-    $("pay").addEventListener("click", pay);
-
-    function render() {
-      // 다른 기기에서 바뀌어 다시 그려도, 고치던 칸의 커서는 그대로 둡니다.
-      const typing = document.activeElement?.id === "edit-price";
-      $("menu-list").replaceChildren(...menus.map(row));
-      $("register-menu").replaceChildren(...menus.map(card));
-      // 담아 둔 메뉴가 품절되거나 지워지면 담은 것에서도 뺍니다.
+    // 담아 둔 사이에 품절되거나 지워진 메뉴는 빼고 알려 줍니다.
+    function dropUnavailable() {
+      let dropped = false;
       for (const id of cart.keys()) {
-        if (!menus.some(menu => menu.id === id && !menu.soldOut)) {
+        const menu = menus.find(m => m.id === id);
+        if (!menu || menu.soldOut) {
           cart.delete(id);
-          showCartMessage("품절되거나 지워진 메뉴는 담은 것에서 뺐어요.");
+          dropped = true;
         }
       }
-      renderCart();
-      if (typing) $("edit-price")?.focus();
-
-      for (const id of ["list-empty", "register-empty"]) $(id).hidden = menus.length > 0;
-      if (loaded && !menus.length) {
-        $("list-empty").textContent = "아직 메뉴가 없어요. 위에서 첫 빵을 넣어 보세요";
-        $("register-empty").textContent = "「📋 메뉴」 화면에서 빵을 넣어 주세요";
-      }
+      if (dropped) showCartMessage("품절되었거나 지워진 메뉴는 담은 것에서 뺐어요.");
     }
 
-    $("add-form").addEventListener("submit", event => {
-      event.preventDefault();
-      const name = $("add-name").value.trim();
-      const price = parsePrice($("add-price").value);
-      if (!name) return showMessage("메뉴 이름을 적어 주세요.");
-      if (price === null) return showMessage("가격은 숫자로 적어 주세요.");
-      if (menus.some(menu => menu.name === name)) return showMessage("이미 있는 메뉴예요.");
-      save(addDoc(menusRef, { name, price, soldOut: false, createdAt: Date.now() }));
-      event.target.reset();
-      $("add-name").focus();
+    function showToast(text) {
+      clearTimeout(toastTimer);
+      $("toast").textContent = text;
+      if (text) toastTimer = setTimeout(() => $("toast").textContent = "", 2000);
+    }
+
+    $("pay").addEventListener("click", async () => {
+      if (paying || !cart.size) return;
+      const items = cartItems().map(({ name, price, qty }) => ({ name, price, qty }));
+      const total = sum(items);
+      const current = session;
+      paying = true;
+      showCartMessage("");
+      showToast("");
+      render();
+      try {
+        // 트랜잭션은 인터넷이 끊기면 실패하므로, 서버에 저장된 것만 "계산 완료"가 됩니다.
+        await runTransaction(db, async transaction => {
+          transaction.set(doc(salesRef), { createdAt: serverTimestamp(), items, total });
+        });
+        if (current !== session) return;
+        cart.clear();
+        showToast("✅ 계산 완료");
+      } catch (error) {
+        if (current !== session) return;
+        showCartMessage(error.code === "permission-denied"
+          ? "저장할 권한이 없어요. Firestore 보안 규칙을 확인해 주세요."
+          : "저장하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요. (" + error.code + ")");
+      }
+      paying = false;
+      render();
     });
 
-    // ───── 매출 화면 ─────
-    let sales = [];            // 보고 있는 날의 판매 (최근 것부터)
-    let salesLoaded = false;
-    let pickedDay = null;      // 고른 날짜 "2026-01-31". null이면 항상 오늘
-    let shownDay = null;       // 지금 불러오고 있는 날짜
-    let stopSales = null;
-    let deletingSaleId = null; // 「정말 지우기」를 기다리는 판매
-
-    // 날짜는 세계 표준시가 아니라 이 기기의 시각으로 따집니다.
-    const dayText = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-      .map(n => String(n).padStart(2, "0")).join("-");
-
-    // 그 날 0시. days를 주면 며칠 앞뒤의 0시.
-    function startOf(day, days = 0) {
-      const [y, m, d] = day.split("-").map(Number);
-      return new Date(y, m - 1, d + days);
+    function render() {
+      // 다시 그려도 키보드로 누르던 단추에 그대로 머뭅니다.
+      const key = document.activeElement?.dataset.key;
+      const empty = loadError
+        || (!loaded ? "메뉴를 불러오는 중이에요…" : "");
+      $("menu-list").replaceChildren(...(menus.length
+        ? menus.map(menuRow)
+        : [el("li", "empty info", empty || "아직 메뉴가 없어요. 위에서 넣어 주세요.")]));
+      $("menu-cards").replaceChildren(...(menus.length
+        ? menus.map(card)
+        : [el("p", "empty", empty || "아직 메뉴가 없어요. 📋 메뉴 화면에서 넣어 주세요.")]));
+      renderCart();
+      if (key) document.querySelector(`[data-key="${key}"]`)?.focus();
     }
 
-    const timeText = ms => new Date(ms).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
-
-    function showSalesMessage(text) {
-      $("sales-message").textContent = text;
-      $("sales-message").hidden = !text;
-    }
-
-    // 고른 날 하루 동안의 판매만 데이터베이스에서 불러옵니다.
-    function watchSales() {
-      const today = dayText(new Date());
-      const day = pickedDay || today;
-      shownDay = day;
-      stopSales?.();
-      sales = [];
-      salesLoaded = false;
-      deletingSaleId = null;
-      showSalesMessage("");
-      $("sales-date").value = day;
-      $("sales-date").max = today;
-      $("next-day").disabled = day >= today;
-      const date = startOf(day);
-      $("sales-title").textContent = day === today
-        ? "💰 오늘 매출"
-        : "💰 " + date.toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "short" }) + " 매출";
-      $("sales-empty").textContent = "판매 기록을 불러오는 중이에요";
-      renderSales();
-
-      const daySales = query(salesRef,
-        where("soldAt", ">=", date.getTime()),
-        where("soldAt", "<", startOf(day, 1).getTime()),
-        orderBy("soldAt", "desc"));
-      stopSales = onSnapshot(daySales, { includeMetadataChanges: true }, snapshot => {
-        // 서버에서 받기 전의 일부 기록으로 합계를 보여 주지 않습니다.
-        if (!snapshot.metadata.fromCache) salesLoaded = true;
-        sales = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        renderSales();
+    function watchMenus() {
+      render();
+      stopMenus = onSnapshot(query(menusRef, orderBy("createdAt")), snapshot => {
+        // 다른 기기에서 다시 고쳐도, 입력 중이던 칸은 그대로 둡니다.
+        const focused = document.activeElement;
+        const label = $("menu-list").contains(focused) ? focused.getAttribute("aria-label") : null;
+        menus = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        loaded = true;
+        loadError = "";
+        if (editing && !menus.some(m => m.id === editing.id)) editing = null;
+        dropUnavailable();
+        render();
+        if (label) $("menu-list").querySelector(`[aria-label="${label}"]`)?.focus();
       }, error => {
-        salesLoaded = false;
-        renderSales();
-        $("sales-empty").textContent = "판매 기록을 불러오지 못했어요";
-        showSalesMessage(explain(error));
-        shownDay = null; // 화면을 다시 열면 한 번 더 불러옵니다.
+        menus = [];
+        cart.clear();
+        loadError = "메뉴를 불러오지 못했어요. (" + error.code + ")";
+        render();
       });
     }
 
-    // today 이후는 오늘로 봅니다.
-    function pickDay(day) {
-      pickedDay = day && day < dayText(new Date()) ? day : null;
-      watchSales();
+    function clearMenus() {
+      stopMenus?.();
+      stopMenus = editing = deleting = null;
+      menus = [];
+      loaded = false;
+      loadError = "";
+      cart.clear();
+      paying = false;
+      session++;
+      showCartMessage("");
+      showToast("");
+      $("menu-form").reset();
+      showMenuMessage("");
+      render();
+    }
+
+    $("menu-form").addEventListener("submit", event => {
+      event.preventDefault();
+      if (!loaded) return showMenuMessage("메뉴를 불러온 뒤에 넣어 주세요.");
+      editing = null;
+      const result = check($("menu-name").value, $("menu-price").value);
+      if (result.error) return showMenuMessage(result.error);
+      save(addDoc(menusRef, {
+        name: result.name,
+        price: result.price,
+        soldOut: false,
+        createdAt: serverTimestamp()
+      }));
+      $("menu-form").reset();
+      $("menu-name").focus();
+    });
+
+    // ───── 매출 ─────
+    // 고른 날 0시부터 다음날 0시 전까지의 판매만 불러옵니다.
+    let pickedDay = null;   // null이면 오늘 (자정이 지나면 새 날로 넘어갑니다)
+    let shownDay = "";      // 지금 불러오고 있는 날
+    let sales = [];
+    let salesState = "loading";   // loading, ready, error
+    let salesError = "";
+    let salesOffline = false;
+    let stopSales = null;
+    let confirming = null;  // 지우기를 한 번 누른 판매 id
+    const removing = new Set();
+
+    const pad = n => String(n).padStart(2, "0");
+    const dayKey = date => date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+    const dayStart = (key, add = 0) => {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d + add);
+    };
+
+    function showSalesMessage(text) {
+      $("sales-message").textContent = text;
+    }
+
+    function watchSales() {
+      stopSales?.();
+      shownDay = pickedDay || dayKey(new Date());
+      sales = [];
+      salesState = "loading";
+      salesOffline = false;
+      confirming = null;
+      showSalesMessage("");
+      renderSales();
+      const day = query(salesRef,
+        where("createdAt", ">=", dayStart(shownDay)),
+        where("createdAt", "<", dayStart(shownDay, 1)),
+        orderBy("createdAt", "desc"));
+      stopSales = onSnapshot(day, { includeMetadataChanges: true }, snapshot => {
+        salesOffline = snapshot.metadata.fromCache;
+        // 서버에서 한 번도 못 받았으면, 일부만 보고 합계를 내지 않습니다.
+        if (salesOffline && salesState === "loading") return renderSales();
+        sales = snapshot.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+        salesState = "ready";
+        renderSales();
+      }, error => {
+        sales = [];
+        salesState = "error";
+        salesError = error.code === "permission-denied"
+          ? "판매 기록을 볼 권한이 없어요. Firestore 보안 규칙을 확인해 주세요."
+          : "판매 기록을 불러오지 못했어요. (" + error.code + ")";
+        renderSales();
+      });
+    }
+
+    async function removeSale(id) {
+      const current = session;
+      confirming = null;
+      removing.add(id);
+      showSalesMessage("");
+      renderSales();
+      try {
+        // 계산할 때처럼, 서버에서 지워진 것만 지운 것으로 합니다.
+        await runTransaction(db, async transaction => {
+          transaction.delete(doc(salesRef, id));
+        });
+        if (current !== session) return;
+        showToast("🗑️ 지웠어요");
+      } catch (error) {
+        if (current !== session) return;
+        showSalesMessage(error.code === "permission-denied"
+          ? "지울 권한이 없어요. Firestore 보안 규칙을 확인해 주세요."
+          : "지우지 못했어요. 인터넷을 확인하고 다시 눌러 주세요. (" + error.code + ")");
+      }
+      removing.delete(id);
+      renderSales();
     }
 
     function saleRow(sale) {
-      const item = el("li");
-      const info = el("div", "info");
-      const what = sale.items.map(i => i.name + " " + i.qty + "개").join(", ");
-      info.append(
-        el("span", "", timeText(sale.soldAt)),
-        el("strong", "amount", won(sale.total)),
-        el("span", "what", what)
-      );
-      const actions = el("div", "actions");
-      const sure = deletingSaleId === sale.id;
-      actions.append(button(sure ? "정말 지우기" : "지우기", sure ? "danger sure" : "danger", () => {
-        if (!sure) {
-          deletingSaleId = sale.id;
-          return renderSales();
-        }
-        if (!navigator.onLine) return showSalesMessage("인터넷이 끊겨 있어요. 연결한 뒤 다시 눌러 주세요.");
-        deletingSaleId = null;
-        showSalesMessage("");
-        deleteDoc(doc(salesRef, sale.id)).catch(error => showSalesMessage(explain(error)));
-      }));
-      if (sure) actions.append(button("취소", "", () => { deletingSaleId = null; renderSales(); }));
-      item.append(info, actions);
-      return item;
+      const row = el("li");
+      const info = el("div", "info sale-info");
+      const line = el("div", "line");
+      const time = sale.createdAt.toDate().toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+      line.append(el("b", "", time), el("span", "", won(sale.total)));
+      info.append(line, el("div", "", sale.items.map(i => i.name + " " + i.qty + "개").join(", ")));
+      row.append(info);
+
+      const keyed = (node, name) => {
+        node.dataset.key = name + " " + sale.id;
+        return node;
+      };
+      if (removing.has(sale.id)) {
+        row.append(el("span", "", "지우는 중…"));
+      } else if (confirming === sale.id) {
+        row.append(
+          el("span", "", "정말 지울까요?"),
+          keyed(button("지우기", "btn danger", () => removeSale(sale.id)), "sale-yes"),
+          keyed(button("취소", "btn", () => { confirming = null; renderSales(); }), "sale-no")
+        );
+      } else {
+        row.append(keyed(button("지우기", "btn danger", () => {
+          confirming = sale.id;
+          renderSales();
+        }), "sale-delete"));
+      }
+      return row;
     }
 
-    function tableRow(name, qty, amount) {
-      const tr = el("tr");
-      tr.append(el("td", "", name), el("td", "", qty + "개"), el("td", "", won(amount)));
-      return tr;
+    function itemRows() {
+      const byName = new Map();
+      for (const sale of sales) {
+        for (const { name, price, qty } of sale.items) {
+          const item = byName.get(name) || { name, qty: 0, amount: 0 };
+          item.qty += qty;
+          item.amount += price * qty;
+          byName.set(name, item);
+        }
+      }
+      return [...byName.values()].sort((a, b) => b.amount - a.amount).map(item => {
+        const row = el("tr");
+        row.append(el("td", "", item.name), el("td", "", item.qty + "개"), el("td", "", won(item.amount)));
+        return row;
+      });
     }
 
     function renderSales() {
-      const show = salesLoaded && sales.length > 0;
-      $("sales-body").hidden = !show;
-      $("sales-empty").hidden = show;
-      if (salesLoaded && !sales.length) {
-        $("sales-empty").textContent = shownDay === dayText(new Date())
-          ? "오늘은 아직 판매가 없어요"
-          : "이 날은 판매 기록이 없어요";
-      }
-      if (!show) return;
+      const key = document.activeElement?.dataset.key;
+      const today = dayKey(new Date());
+      const isToday = shownDay === today || !shownDay;
+      const name = isToday ? "오늘" : dayStart(shownDay).toLocaleDateString("ko-KR",
+        { year: "numeric", month: "long", day: "numeric", weekday: "short" });
+      $("sales-title").textContent = "💰 " + name + " 매출";
+      $("sales-date").value = shownDay || today;
+      $("sales-date").max = today;
+      $("next-day").disabled = isToday;
 
-      // 같은 이름의 빵은 가격이 달랐어도 한 줄로 모읍니다.
-      const byName = new Map();
-      for (const { name, price, qty } of sales.flatMap(sale => sale.items)) {
-        const line = byName.get(name) || { qty: 0, amount: 0 };
-        line.qty += qty;
-        line.amount += price * qty;
-        byName.set(name, line);
-      }
-      const lines = [...byName].sort((a, b) => b[1].amount - a[1].amount);
-      const total = sales.reduce((t, sale) => t + sale.total, 0);
-
-      $("sales-total").textContent = won(total);
+      const ready = salesState === "ready";
+      $("sales-body").hidden = !ready;
+      $("sales-detail").hidden = sales.length === 0;
+      $("sales-status").textContent =
+        salesState === "error" ? salesError
+        : !ready ? (salesOffline ? "불러오지 못하고 있어요. 인터넷 연결을 확인해 주세요." : "판매 기록을 불러오는 중이에요…")
+        : salesOffline ? "인터넷이 끊겨서 최신 기록이 아닐 수 있어요."
+        : sales.length ? "" : "이날은 판매 기록이 없어요.";
+      $("sales-status").hidden = !$("sales-status").textContent;
+      $("sales-total").textContent = won(sales.reduce((total, sale) => total + sale.total, 0));
       $("sales-count").textContent = sales.length.toLocaleString("ko-KR") + "건";
-      $("item-rows").replaceChildren(...lines.map(([name, l]) => tableRow(name, l.qty, l.amount)));
-      $("item-sum").replaceChildren(tableRow("합계", lines.reduce((t, [, l]) => t + l.qty, 0), total));
+      $("item-rows").replaceChildren(...itemRows());
       $("sale-list").replaceChildren(...sales.map(saleRow));
+      if (key) document.querySelector(`[data-key="${key}"]`)?.focus();
     }
 
-    $("sales-date").addEventListener("change", event => pickDay(event.target.value));
-    $("prev-day").addEventListener("click", () => pickDay(dayText(startOf(shownDay || $("sales-date").value, -1))));
-    $("next-day").addEventListener("click", () => pickDay(dayText(startOf(shownDay || $("sales-date").value, 1))));
-    $("today").addEventListener("click", () => pickDay(null));
-
-    // 밤 12시가 지나면 「오늘」도 새 날짜로 넘어갑니다.
-    setInterval(() => {
-      if (!pickedDay && shownDay && shownDay !== dayText(new Date())) watchSales();
-    }, 30000);
-    document.querySelector('[data-screen="sales"]').addEventListener("click", () => {
-      if (!shownDay || (!pickedDay && shownDay !== dayText(new Date()))) watchSales();
-    });
-
-    // 로그인한 뒤에만 장부를 불러옵니다.
-    function openLedger() {
+    function pickDay(key) {
+      const today = dayKey(new Date());
+      pickedDay = key && key < today ? key : null;
       watchSales();
-      watchMenus();
     }
 
-    // 데이터베이스가 바뀔 때마다(다른 기기에서 바꿔도) 화면을 새로 그립니다.
-    function watchMenus() {
-    onSnapshot(menusRef, { includeMetadataChanges: true }, snapshot => {
-      // 서버에서 실제로 받아 온 뒤에만 「연결됨」으로 표시합니다.
-      if (!snapshot.metadata.fromCache) {
-        loaded = true;
-        $("firebase-status").classList.add("connected");
-        $("firebase-status").querySelector(".text").textContent = "Firebase 연결됨";
-      }
-      menus = snapshot.docs
-        .map(d => ({ id: d.id, ...d.data() }))
-        .sort((a, b) => a.createdAt - b.createdAt);
-      $("add-button").disabled = false;
-      if (loaded || menus.length) render();
-    }, error => {
-      $("firebase-status").classList.remove("connected");
-      $("firebase-status").querySelector(".text").textContent = "Firebase 연결 안 됨";
-      $("list-empty").textContent = $("register-empty").textContent = "메뉴를 불러오지 못했어요";
-      showMessage(explain(error));
-    });
+    function clearSales() {
+      stopSales?.();
+      stopSales = pickedDay = confirming = null;
+      shownDay = salesError = "";
+      sales = [];
+      salesState = "loading";
+      salesOffline = false;
+      removing.clear();
+      showSalesMessage("");
+      renderSales();
     }
 
-    // ───── 로그인 ─────
-    let signedIn = false;
+    $("prev-day").addEventListener("click", () => pickDay(dayKey(dayStart(shownDay, -1))));
+    $("next-day").addEventListener("click", () => pickDay(dayKey(dayStart(shownDay, 1))));
+    $("today").addEventListener("click", () => pickDay(null));
+    $("sales-date").addEventListener("change", () => pickDay($("sales-date").value));
 
-    function showLoginMessage(text) {
-      $("login-message").textContent = text;
-      $("login-message").hidden = !text;
+    // 장부를 켜 둔 채 날짜가 바뀌면 오늘 화면을 새 날로 넘깁니다.
+    function checkNewDay() {
+      if (stopSales && !pickedDay && shownDay !== dayKey(new Date())) watchSales();
     }
+    setInterval(checkNewDay, 30000);
+    document.addEventListener("visibilitychange", checkNewDay);
 
-    function loginReady(ready) {
-      $("login-button").disabled = !ready;
-      $("login-button").textContent = ready ? "로그인" : "확인하는 중…";
-    }
-
-    function explainLogin(error) {
-      switch (error.code) {
-        case "auth/invalid-credential":
-        case "auth/wrong-password":
-        case "auth/user-not-found":
-          return "이메일이나 비밀번호가 틀렸어요. 다시 확인해 주세요.";
-        case "auth/invalid-email":
-          return "이메일 모양이 맞지 않아요.";
-        case "auth/too-many-requests":
-          return "여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해 주세요.";
-        case "auth/network-request-failed":
-          return "인터넷 연결을 확인해 주세요.";
-        case "auth/user-disabled":
-          return "사용이 중지된 계정이에요.";
-        case "auth/configuration-not-found":
-        case "auth/operation-not-allowed":
-          return "Firebase 콘솔에서 이메일/비밀번호 로그인을 켜 주세요.";
-        default:
-          return "로그인하지 못했어요. (" + error.code + ")";
-      }
-    }
-
-    $("login-form").addEventListener("submit", async event => {
-      event.preventDefault();
-      showLoginMessage("");
-      loginReady(false);
-      try {
-        await signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-password").value);
-      } catch (error) {
-        loginReady(true);
-        showLoginMessage(explainLogin(error));
-        $("login-password").select();
-      }
-    });
-
-    $("logout").addEventListener("click", () => {
-      if (paying) return showCartMessage("저장이 끝난 뒤에 로그아웃해 주세요.");
-      signOut(auth);
-    });
-
+    // 로그인했을 때만 장부를 보여 줍니다.
     onAuthStateChanged(auth, user => {
+      $("loading").hidden = true;
+      $("login").hidden = !!user;
+      $("app").hidden = $("logout").hidden = !user;
+      $("login-form").reset();
+      setMode(false);
+      clearMenus();
+      clearSales();
       if (user) {
-        if (signedIn) return;
-        signedIn = true;
-        $("login-form").reset();
-        $("login").hidden = true;
-        $("app").hidden = false;
-        $("logout").hidden = false;
-        openLedger();
-      } else if (signedIn) {
-        // 새로 열어서 화면에 남은 장부 내용을 모두 지웁니다.
-        location.reload();
-      } else {
-        loginReady(true);
+        watchMenus();
+        watchSales();
       }
+      if (!user) document.querySelector('.tabs button[data-screen="register"]').click();
     });
   </script>
 </body>
