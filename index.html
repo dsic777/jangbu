@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나만의 빵집 장부</title>
+<style>
+:root {
+  --cream:#fbf3e4; --card:#fffaf0; --brown:#4a2c17; --soft:#7a5638; --line:#c9a886;
+  --orange:#c4561f; --yellow:#ffe38f; --green:#2e9e4f; --head:80px; /* 맨 위 줄의 높이 */
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; min-height:100vh; background:var(--cream); color:var(--brown);
+  font-family:"Malgun Gothic","맑은 고딕",sans-serif; font-size:20px; }
+button { font:inherit; color:inherit; cursor:pointer; }
+kbd { font:700 14px Consolas,monospace; border:2px solid currentColor; border-radius:6px; padding:0 6px; margin-left:6px; opacity:.85; }
+
+/* 맨 위 줄 */
+.top { height:var(--head); background:var(--brown); color:#fff; display:flex; align-items:center; gap:10px; padding:0 24px; position:sticky; top:0; z-index:5; }
+.top h1 { font-size:30px; margin:0 14px 0 0; white-space:nowrap; }
+.tab, .ghost { background:transparent; border:2px solid #a98a6c; color:#fff; border-radius:16px; padding:8px 16px; font-weight:700; font-size:20px; white-space:nowrap; }
+.tab.on { background:var(--yellow); color:var(--brown); border-color:var(--yellow); }
+.sum { margin-left:auto; font-size:20px; white-space:nowrap; }
+.sum b { font-size:36px; margin-left:8px; color:var(--yellow); }
+
+/* 화면 */
+main { padding:20px 24px 90px; }
+.view { display:none; }
+.view.on { display:block; }
+.ph { border:3px dashed var(--line); border-radius:22px; color:var(--soft); display:flex; align-items:center; justify-content:center; text-align:center; min-height:260px; font-size:24px; }
+.panel { background:var(--card); border:2px solid #ecd9b8; border-radius:22px; padding:24px 28px; }
+.panel h2 { margin:0 0 16px; font-size:26px; }
+
+/* 계산대 */
+.pos { display:grid; grid-template-columns:3fr 2fr; gap:24px; }
+.goods { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-content:start; }
+.good { position:relative; border:2px solid #ecd9b8; background:var(--card); border-radius:22px; overflow:hidden; display:flex; flex-direction:column; min-height:380px; padding:0; text-align:left; }
+.good .no { position:absolute; left:10px; top:10px; background:#fff; border-radius:10px; min-width:44px; height:44px; display:grid; place-items:center; font-weight:800; font-size:22px; box-shadow:0 1px 4px #0003; }
+.good .pic { flex:1; background-size:cover; background-position:center; display:grid; place-items:center; font-size:90px; font-weight:800; color:#b98a55; }
+.good .meta { display:flex; justify-content:space-between; padding:12px 16px; font-weight:700; }
+.good .meta i { font-style:normal; color:var(--orange); }
+.good.sold { opacity:.45; }
+.good.sold::after { content:"품절"; position:absolute; right:12px; top:12px; background:var(--brown); color:#fff; padding:4px 12px; border-radius:10px; font-weight:800; }
+.slot { min-height:380px; }
+.bill { display:flex; flex-direction:column; min-height:700px; }
+.bill table { width:100%; border-collapse:collapse; }
+.bill th { text-align:right; font-size:17px; padding:8px 6px; border-bottom:3px solid var(--brown); }
+.bill th:first-child, .bill td:first-child { text-align:left; }
+.bill td { text-align:right; padding:12px 6px; font-weight:700; }
+.bill tr.sel td { background:var(--yellow); }
+.bill .empty { color:var(--soft); text-align:center; margin-top:70px; }
+.qty button { width:34px; height:34px; border-radius:8px; border:2px solid var(--line); background:#fff; font-weight:800; }
+.qty span { display:inline-block; min-width:34px; text-align:center; }
+.total { margin-top:auto; border-top:3px solid var(--brown); padding-top:14px; display:flex; justify-content:space-between; align-items:baseline; }
+.total b { font-size:56px; color:var(--orange); }
+.btns { display:flex; gap:14px; margin-top:16px; }
+.btn { border-radius:16px; border:2px solid var(--line); background:#fff; padding:16px 22px; font-weight:800; font-size:24px; }
+.btn.pay { flex:1; background:var(--orange); color:#fff; border-color:var(--orange); }
+.btn:disabled { opacity:.45; cursor:default; }
+
+/* 상품관리 */
+.form { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+.form input[type=text], .form input[type=number] { flex:1; min-width:160px; font:inherit; padding:14px 16px; border:2px solid #ecd9b8; border-radius:12px; background:#fff; }
+.photo-btn { border:2px dashed var(--orange); background:#fff; border-radius:12px; padding:0 18px; font-weight:700; color:var(--orange); }
+.btn.small { font-size:20px; padding:12px 22px; background:var(--orange); color:#fff; border-color:var(--orange); }
+.list { width:100%; border-collapse:collapse; }
+.list th { text-align:left; font-size:16px; padding:8px; color:var(--soft); }
+.list td { padding:10px 8px; border-top:1px solid #ecd9b8; font-weight:700; }
+.list td.r, .list th.r { text-align:right; }
+.list img { width:64px; height:48px; border-radius:8px; object-fit:cover; display:block; }
+.list .sm { font-size:18px; padding:8px 18px; border-radius:10px; border:2px solid var(--line); background:#fff; margin-left:8px; }
+.list tr.sold td { opacity:.5; }
+
+/* 오늘 매출 */
+.two { display:grid; grid-template-columns:1fr 1.4fr; gap:24px; }
+.kpi { display:grid; grid-template-columns:1fr 1fr; border:3px solid #f0a070; border-radius:16px; overflow:hidden; margin-bottom:18px; }
+.kpi div { padding:14px 20px; }
+.kpi b { display:block; text-align:right; font-size:44px; color:var(--orange); }
+.row { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:10px; padding:10px 4px; font-weight:700; align-items:center; }
+.bar { height:8px; border-radius:6px; margin-top:6px; background:var(--orange); }
+.sales-scroll { max-height:520px; overflow:auto; }
+.srow { display:grid; grid-template-columns:70px 1.4fr .7fr 1fr 110px; gap:10px; align-items:center; padding:12px 4px; border-top:1px solid #ecd9b8; font-weight:700; }
+.srow button { border:2px solid var(--line); background:#fff; border-radius:10px; padding:8px 0; font-weight:700; }
+
+/* 영업분석 */
+.cmp { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:20px; }
+.cmp .panel { padding:18px 22px; border-top:8px solid #e0a070; }
+.cmp .panel.now { border-color:#e0a070; }
+.cmp .panel.hi { outline:4px solid #d96b2b; }
+.cmp h3 { margin:0; font-size:22px; }
+.cmp small { color:var(--soft); display:block; font-size:15px; }
+.cmp .amt { font-size:38px; font-weight:800; margin:6px 0; }
+.up { color:var(--orange); font-weight:800; }
+.down { color:#2d6fb3; font-weight:800; }
+.charts { display:grid; grid-template-columns:2fr 1fr; gap:20px; }
+.bars { display:flex; align-items:flex-end; gap:14px; height:300px; padding-top:30px; }
+.bars div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; font-weight:800; }
+.bars i { display:block; width:100%; border-radius:10px 10px 0 0; min-height:4px; }
+.bars span { font-size:15px; font-weight:700; margin-top:6px; color:var(--soft); }
+.rank { display:grid; grid-template-columns:1fr auto; gap:6px 10px; font-weight:800; }
+.rank .bar { grid-column:1/3; margin:0 0 12px; }
+
+/* 맨 아래 줄 */
+.foot { position:fixed; left:0; right:0; bottom:0; height:56px; background:var(--cream); display:flex; align-items:center; gap:22px; padding:0 24px; font-size:16px; border-top:1px solid #ecd9b8; z-index:4; overflow:hidden; white-space:nowrap; }
+.foot .st { margin-left:auto; display:flex; align-items:center; gap:8px; font-weight:700; }
+.dot { width:14px; height:14px; border-radius:50%; background:#c0392b; }
+.dot.ok { background:var(--green); }
+
+/* 안내 창 */
+dialog { border:none; border-radius:22px; padding:28px 32px; width:min(560px,92vw); background:#fff; color:var(--brown); }
+dialog::backdrop { background:#0008; }
+dialog h2 { margin:0 0 14px; }
+dialog table { width:100%; border-collapse:collapse; }
+dialog td { padding:9px 4px; border-bottom:1px solid #eee; font-size:18px; }
+dialog td:first-child { width:46%; white-space:nowrap; }
+dialog .close { display:block; margin:18px 0 0 auto; background:var(--orange); color:#fff; border:none; border-radius:14px; padding:10px 28px; font-weight:800; font-size:20px; }
+
+/* 로그인 */
+#login { position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:#2b1a0e url(사진/0.jpg) center/cover no-repeat; }
+#login::before { content:""; position:absolute; inset:0; background:#2b1a0ecc; }
+#login .box { position:relative; width:min(420px,90vw); background:var(--card); border-radius:26px; padding:34px 34px 28px; }
+#login h1 { margin:0 0 20px; font-size:30px; }
+#login label { display:block; font-weight:700; font-size:17px; margin:14px 0 6px; }
+#login input { width:100%; font:inherit; padding:14px 16px; border:2px solid #ecd9b8; border-radius:12px; }
+#login .go { width:100%; margin-top:20px; background:var(--orange); color:#fff; border:none; border-radius:14px; padding:14px; font-weight:800; font-size:22px; }
+#login .link { background:none; border:none; margin-top:14px; width:100%; color:var(--soft); text-decoration:underline; font-size:17px; }
+#login .err { color:#c0392b; font-weight:700; min-height:26px; margin-top:12px; font-size:17px; }
+
+@media (max-width:820px) {
+  :root { --head:auto; }
+  .top { flex-wrap:wrap; padding:10px 12px; gap:8px; position:static; }
+  .top h1 { font-size:24px; width:100%; margin:0; }
+  .tab { flex:1 1 22%; padding:8px 4px; font-size:16px; text-align:center; }
+  .tab kbd { display:none; }
+  .sum { margin-left:0; width:100%; }
+  .ghost { font-size:16px; padding:6px 12px; }
+  .pos, .two, .charts { grid-template-columns:1fr; }
+  .goods { grid-template-columns:repeat(2,1fr); }
+  .good, .slot { min-height:240px; }
+  .bill { min-height:auto; }
+  .cmp { grid-template-columns:1fr 1fr; }
+  .srow { grid-template-columns:56px 1fr 60px 90px; }
+  .srow button { grid-column:1/5; }
+  .foot { font-size:13px; gap:10px; }
+  .foot .keys { display:none; }
+}
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <div class="box">
+    <h1>나만의 빵집 장부</h1>
+    <form id="loginForm">
+      <label for="em">이메일</label>
+      <input id="em" type="email" autocomplete="username" required>
+      <label for="pw">비밀번호</label>
+      <input id="pw" type="password" autocomplete="current-password" minlength="6" required>
+      <div class="err" id="err"></div>
+      <button class="go" id="goBtn" type="submit">로그인</button>
+      <button class="link" id="swap" type="button">처음이신가요? 사용자 등록</button>
+    </form>
+  </div>
+</section>
+<div id="checking" style="position:fixed;inset:0;display:grid;place-items:center;background:var(--cream);z-index:30;font-weight:700">잠시만요…</div>
+
+<div id="app">
+<header class="top">
+  <h1>나만의 빵집 장부</h1>
+  <button class="tab on" data-go="calc">계산대<kbd>F2</kbd></button>
+  <button class="tab" data-go="sales">오늘 매출<kbd>F3</kbd></button>
+  <button class="tab" data-go="ana">영업분석<kbd>F4</kbd></button>
+  <button class="tab" data-go="menu">상품관리<kbd>F8</kbd></button>
+  <div class="sum">오늘<b id="todaySum">0원</b></div>
+  <button class="ghost" id="helpBtn">도움말<kbd>F1</kbd></button>
+  <button class="ghost" id="outBtn">로그아웃</button>
+</header>
+
+<main>
+  <!-- 계산대 -->
+  <section class="view on" id="v-calc">
+    <div class="pos">
+      <div class="goods" id="goods">
+      </div>
+      <div class="panel bill">
+        <h2>계산서</h2>
+        <table><thead><tr><th>품목</th><th>수량</th><th>금액</th></tr></thead><tbody id="billBody"></tbody></table>
+        <div class="empty" id="billEmpty">빵을 누르거나 숫자키를 눌러 담으세요</div>
+        <div class="total"><span>합계</span><b id="billTotal">0원</b></div>
+        <div class="btns">
+          <button class="btn" id="clearBtn">비우기<kbd>Esc</kbd></button>
+          <button class="btn pay" id="payBtn" disabled>계산하기<kbd>Enter</kbd></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 오늘 매출 -->
+  <section class="view" id="v-sales">
+    <div class="two">
+      <div class="panel">
+        <h2>오늘 매출</h2>
+        <div class="kpi"><div>판 개수<b id="kCount">0건</b></div><div>매출 합계<b id="kSum">0원</b></div></div>
+        <div class="row" style="border-bottom:3px solid var(--brown);font-size:16px"><span>품목</span><span style="text-align:right">개수</span><span style="text-align:right">금액</span></div>
+        <div id="byItem"></div>
+      </div>
+      <div class="panel">
+        <h2>판매 목록 <small id="sCnt" style="font-size:16px;color:var(--soft)"></small></h2>
+        <div class="sales-scroll" id="saleList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 영업분석 -->
+  <section class="view" id="v-ana">
+    <div class="cmp" id="cmp"></div>
+    <div class="charts">
+      <div class="panel"><h2>최근 7일 매출 <small id="wsum" style="font-size:16px;color:var(--soft)"></small></h2><div class="bars" id="bars"></div></div>
+      <div class="panel"><h2>이달의 인기 빵 <small style="font-size:16px;color:var(--soft)">많이 팔린 순</small></h2><div class="rank" id="rank"></div></div>
+    </div>
+  </section>
+
+  <!-- 상품관리 -->
+  <section class="view" id="v-menu">
+    <div class="panel">
+      <h2>상품 등록 · 관리</h2>
+      <div class="form">
+        <input id="pName" type="text" placeholder="상품 이름">
+        <input id="pPrice" type="number" min="0" step="100" placeholder="가격(원)">
+        <button class="photo-btn" id="pPhotoBtn" type="button">📷 사진 등록</button>
+        <input id="pFile" type="file" accept="image/*" hidden>
+        <button class="btn small" id="pAdd">넣기</button>
+      </div>
+      <table class="list">
+        <thead><tr><th>숫자키</th><th>사진</th><th>이름</th><th class="r">가격</th><th></th></tr></thead>
+        <tbody id="pList"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="foot">
+  <span class="keys"><kbd>1</kbd>~<kbd>9</kbd>담기</span>
+  <span class="keys"><kbd>↑</kbd><kbd>↓</kbd>줄 선택</span>
+  <span class="keys"><kbd>+</kbd><kbd>-</kbd>수량</span>
+  <span class="keys"><kbd>Backspace</kbd>하나 빼기</span>
+  <span class="keys"><kbd>Del</kbd>줄 지우기</span>
+  <span class="keys"><kbd>Enter</kbd>계산</span>
+  <span class="keys"><kbd>Esc</kbd>비우기</span>
+  <span class="st"><i class="dot" id="dot"></i><span id="stText">확인 중…</span></span>
+</div>
+</div>
+
+<dialog id="help">
+  <h2>키보드로 계산하기</h2>
+  <table>
+    <tr><td><kbd>F2</kbd><kbd>F3</kbd><kbd>F4</kbd><kbd>F8</kbd></td><td>화면 바꾸기</td></tr>
+    <tr><td><kbd>1</kbd>~<kbd>9</kbd></td><td>그 번호의 빵 담기</td></tr>
+    <tr><td><kbd>Backspace</kbd></td><td>마지막에 담은 빵 하나 빼기</td></tr>
+    <tr><td><kbd>↑</kbd><kbd>↓</kbd></td><td>계산서에서 줄 선택</td></tr>
+    <tr><td><kbd>+</kbd><kbd>-</kbd></td><td>고른 줄 수량 바꾸기</td></tr>
+    <tr><td><kbd>Del</kbd></td><td>고른 줄 지우기</td></tr>
+    <tr><td><kbd>Enter</kbd></td><td>계산하기</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>계산서 비우기 · 창 닫기</td></tr>
+  </table>
+  <button class="close" id="helpClose">닫기</button>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as AU from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as FS from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ① Firebase 설정값 : 15편에서 복사한 설정값으로 이 박스 안을 바꾸세요 */
+const firebaseConfig = {
+  apiKey: "AIzaSyB6elU8QYqXonDWuaSNbd4vV5dIv23EE9Y",
+  authDomain: "jangbu-cc543.firebaseapp.com",
+  projectId: "jangbu-cc543",
+  storageBucket: "jangbu-cc543.firebasestorage.app",
+  messagingSenderId: "1052810128902",
+  appId: "1:1052810128902:web:c8bf4e8c031e4fe5689d87"
+};
+const READY = !firebaseConfig.apiKey.startsWith("여기에");   // 설정값이 들어 있는지만 본다
+
+const $ = (id) => document.getElementById(id);
+const won = (n) => n.toLocaleString("ko-KR") + "원";
+const DAY = 86400000;
+const startOf = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const say = (m) => alert(m);
+
+$("dot").classList.toggle("ok", READY);
+$("stText").textContent = READY ? "Firebase 연결됨" : "설정값을 넣어 주세요";
+
+let db = null, auth = null;
+if (READY) {
+  const app = initializeApp(firebaseConfig);
+  db = FS.getFirestore(app);
+  auth = AU.getAuth(app);
+}
+
+/* ② 화면 바꾸기 */
+let view = "calc";
+function go(name) {
+  view = name;
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + name));
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.go === name));
+  if (name === "ana") drawAna();
+}
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => go(t.dataset.go)));
+const help = $("help");
+$("helpBtn").addEventListener("click", () => help.showModal());
+$("helpClose").addEventListener("click", () => help.close());
+
+/* ③ 계산서 */
+let products = [], cart = [], sel = -1, sales = [];
+const total = () => cart.reduce((s, c) => s + c.price * c.qty, 0);
+function drawBill() {
+  $("billBody").innerHTML = cart.map((c, i) =>
+    `<tr class="${i === sel ? "sel" : ""}" data-i="${i}"><td>${c.name}</td>` +
+    `<td class="qty"><button data-d="-1">−</button><span>${c.qty}</span><button data-d="1">+</button></td>` +
+    `<td>${won(c.price * c.qty)}</td></tr>`).join("");
+  $("billEmpty").hidden = cart.length > 0;
+  $("billTotal").textContent = won(total());
+  $("payBtn").disabled = cart.length === 0;
+}
+$("billBody").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr"); if (!tr) return;
+  const i = +tr.dataset.i; sel = i;
+  const b = e.target.closest("button");
+  if (b) change(i, +b.dataset.d);
+  drawBill();
+});
+function change(i, d) {
+  if (!cart[i]) return;
+  cart[i].qty += d;
+  if (cart[i].qty <= 0) { cart.splice(i, 1); sel = Math.min(sel, cart.length - 1); }
+}
+function clearBill() { cart = []; sel = -1; drawBill(); }
+$("clearBtn").addEventListener("click", clearBill);
+
+function add(p) {
+  if (!p || p.soldout) return;
+  let i = cart.findIndex((c) => c.id === p.id);
+  if (i < 0) { cart.push({ id: p.id, name: p.name, price: p.price, qty: 1 }); i = cart.length - 1; }
+  else cart[i].qty += 1;
+  sel = i; drawBill();
+}
+function drawGoods() {
+  const slots = Math.max(6, products.length);
+  let h = "";
+  for (let k = 0; k < slots; k++) {
+    const p = products[k];
+    if (!p) { h += `<div class="ph slot">${k + 1}</div>`; continue; }
+    const pic = p.photo ? `style="background-image:url(${p.photo})"` : "";
+    h += `<button class="good ${p.soldout ? "sold" : ""}" data-k="${k}"><span class="no">${k + 1}</span>` +
+         `<span class="pic" ${pic}>${p.photo ? "" : p.name.slice(0, 1)}</span>` +
+         `<span class="meta">${p.name}<i>${won(p.price)}</i></span></button>`;
+  }
+  $("goods").innerHTML = h;
+}
+$("goods").addEventListener("click", (e) => {
+  const b = e.target.closest(".good"); if (b) add(products[+b.dataset.k]);
+});
+async function pay() {
+  if (!cart.length || !db) return;
+  $("payBtn").disabled = true;
+  try {
+    await FS.addDoc(FS.collection(db, "sales"), {
+      at: Date.now(), total: total(),
+      items: cart.map((c) => ({ name: c.name, price: c.price, qty: c.qty }))
+    });
+    clearBill();
+  } catch (err) { say("저장하지 못했어요. 인터넷과 규칙을 확인해 주세요.\n" + err.message); drawBill(); }
+}
+$("payBtn").addEventListener("click", pay);
+
+/* ④ 오늘 합계 + 판매 기록 */
+function listenSales() {
+  const q = FS.query(FS.collection(db, "sales"), FS.where("at", ">=", startOf(Date.now() - 35 * DAY)));
+  FS.onSnapshot(q, (snap) => {
+    sales = snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => b.at - a.at);
+    const t0 = startOf(Date.now());
+    $("todaySum").textContent = won(sales.filter((s) => s.at >= t0).reduce((a, s) => a + s.total, 0));
+    drawSales();
+    if (view === "ana") drawAna();
+  });
+}
+
+function drawSales() {
+  const t0 = startOf(Date.now());
+  const today = sales.filter((s) => s.at >= t0);
+  $("kCount").textContent = today.reduce((a, s) => a + s.items.reduce((b, i) => b + i.qty, 0), 0) + "개";
+  $("kSum").textContent = won(today.reduce((a, s) => a + s.total, 0));
+  const by = {};
+  today.forEach((s) => s.items.forEach((i) => {
+    by[i.name] = by[i.name] || { n: 0, m: 0 }; by[i.name].n += i.qty; by[i.name].m += i.qty * i.price;
+  }));
+  const names = Object.keys(by).sort((a, b) => by[b].m - by[a].m);
+  const max = Math.max(1, ...names.map((k) => by[k].m));
+  const colors = ["#f0a070", "#f2c75c", "#7fc4a0", "#c9a6e4", "#f19cb4"];
+  $("byItem").innerHTML = names.map((k, i) =>
+    `<div><div class="row"><span>${k}</span><span style="text-align:right">${by[k].n}개</span><span style="text-align:right">${won(by[k].m)}</span></div>` +
+    `<div class="bar" style="width:${by[k].m / max * 70}%;background:${colors[i % 5]}"></div></div>`).join("") ||
+    `<p style="color:var(--soft)">아직 판매가 없어요.</p>`;
+  $("sCnt").textContent = today.length + "건";
+  $("saleList").innerHTML = today.map((s) => {
+    const d = new Date(s.at), hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    return `<div class="srow"><span>${hm}</span><span>${s.items.map((i) => i.name).join("<br>")}</span>` +
+      `<span>${s.items.map((i) => i.qty + "개").join("<br>")}</span><span>${won(s.total)}</span>` +
+      `<button data-id="${s.id}">취소</button></div>`;
+  }).join("") || `<p style="color:var(--soft)">아직 판매가 없어요.</p>`;
+}
+$("saleList").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (!confirm("이 판매를 취소할까요? 기록이 지워집니다.")) return;
+  try { await FS.deleteDoc(FS.doc(db, "sales", b.dataset.id)); } catch (err) { say("취소하지 못했어요.\n" + err.message); }
+});
+
+function drawAna() {
+  const now = Date.now(), t0 = startOf(now);
+  const sumDay = (t) => sales.filter((s) => s.at >= t && s.at < t + DAY).reduce((a, s) => a + s.total, 0);
+  const todayCnt = sales.filter((s) => s.at >= t0).length;
+  const dn = ["일", "월", "화", "수", "목", "금", "토"];
+  const lab = (t) => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${dn[d.getDay()]})`; };
+  const cur = sumDay(t0);
+  const m = new Date(t0); m.setMonth(m.getMonth() - 1);
+  const refs = [["어제", t0 - DAY], ["지난주 같은 요일", t0 - 7 * DAY], ["지난달 같은 날", m.getTime()]];
+  let h = `<div class="panel now"><h3>오늘</h3><small>${lab(t0)}</small><div class="amt" style="color:var(--orange)">${won(cur)}</div>` +
+          `<small>지금까지 ${todayCnt}건 판 금액이에요<br>다른 날은 하루 전체 금액이에요</small></div>`;
+  refs.forEach(([name, t], i) => {
+    const v = sumDay(t), diff = cur - v;
+    const pct = v ? Math.round(Math.abs(diff) / v * 100) : 0;
+    const msg = !v ? "그날은 기록이 없어요" : diff >= 0 ? `<span class="up">▲ ${pct}% 늘었어요</span>` : `<span class="down">▼ ${pct}% 줄었어요</span>`;
+    h += `<div class="panel ${i === 0 ? "hi" : ""}"><h3>${name}</h3><small>${lab(t)}</small><div class="amt">${won(v)}</div>${msg}` +
+         `<small>오늘이 ${won(Math.abs(diff))} ${diff >= 0 ? "많아요" : "적어요"}</small></div>`;
+  });
+  $("cmp").innerHTML = h;
+  const days = [...Array(7)].map((_, i) => t0 - (6 - i) * DAY), vals = days.map(sumDay);
+  const mx = Math.max(1, ...vals), pal = ["#c9a6e4", "#f2c75c", "#7fc4a0", "#f0a070", "#e0b890", "#f19cb4", "#d96b2b"];
+  $("wsum").textContent = "합계 " + won(vals.reduce((a, b) => a + b, 0));
+  $("bars").innerHTML = days.map((t, i) => {
+    const d = new Date(t);
+    return `<div><b>${vals[i] ? (vals[i] / 10000).toFixed(1) + "만" : "0"}</b><i style="height:${vals[i] / mx * 80}%;background:${pal[i]}"></i><span>${d.getMonth() + 1}/${d.getDate()}</span></div>`;
+  }).join("");
+  const ms = new Date(t0); ms.setDate(1);
+  const by = {};
+  sales.filter((s) => s.at >= ms.getTime()).forEach((s) => s.items.forEach((i) => { by[i.name] = (by[i.name] || 0) + i.qty; }));
+  const top = Object.keys(by).sort((a, b) => by[b] - by[a]).slice(0, 3), best = by[top[0]] || 1;
+  $("rank").innerHTML = top.map((k, i) =>
+    `<span>${i + 1}. ${k}</span><span>${by[k]}개</span><div class="bar" style="width:${by[k] / best * 100}%;background:${["#f0a070", "#f2c75c", "#7fc4a0"][i]}"></div>`).join("") ||
+    `<span style="color:var(--soft)">아직 판매가 없어요.</span>`;
+}
+
+/* ⑤ 상품관리 */
+let photoData = "";
+function resize(file) {
+  return new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => {
+      const r = Math.min(1, 480 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      ok(c.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = fail; img.src = URL.createObjectURL(file);
+  });
+}
+$("pPhotoBtn").addEventListener("click", () => $("pFile").click());
+$("pFile").addEventListener("change", async () => {
+  const f = $("pFile").files[0]; if (!f) return;
+  photoData = await resize(f); $("pPhotoBtn").textContent = "📷 " + f.name;
+});
+$("pAdd").addEventListener("click", async () => {
+  const name = $("pName").value.trim(), price = Number($("pPrice").value);
+  if (!name || !(price >= 0) || $("pPrice").value === "") { say("상품 이름과 가격을 넣어 주세요."); return; }
+  try {
+    await FS.addDoc(FS.collection(db, "products"), { name, price, photo: photoData, soldout: false, order: Date.now() });
+    $("pName").value = ""; $("pPrice").value = ""; photoData = ""; $("pFile").value = ""; $("pPhotoBtn").textContent = "📷 사진 등록";
+  } catch (err) { say("저장하지 못했어요.\n" + err.message); }
+});
+function drawList() {
+  $("pList").innerHTML = products.map((p, i) =>
+    `<tr class="${p.soldout ? "sold" : ""}"><td>${i + 1}</td><td>${p.photo ? `<img src="${p.photo}" alt="">` : ""}</td><td>${p.name}${p.soldout ? " (품절)" : ""}</td>` +
+    `<td class="r">${won(p.price)}</td><td class="r"><button class="sm" data-a="sold" data-id="${p.id}">${p.soldout ? "판매" : "품절"}</button>` +
+    `<button class="sm" data-a="del" data-id="${p.id}">지우기</button></td></tr>`).join("");
+}
+$("pList").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const p = products.find((x) => x.id === b.dataset.id); if (!p) return;
+  try {
+    if (b.dataset.a === "sold") await FS.updateDoc(FS.doc(db, "products", p.id), { soldout: !p.soldout });
+    else if (confirm(`'${p.name}' 상품을 지울까요?`)) await FS.deleteDoc(FS.doc(db, "products", p.id));
+  } catch (err) { say("처리하지 못했어요.\n" + err.message); }
+});
+function listenProducts() {
+  FS.onSnapshot(FS.query(FS.collection(db, "products"), FS.orderBy("order")), (snap) => {
+    products = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    drawList();
+    drawGoods();
+  });
+}
+
+/* ⑥ 키보드 */
+document.addEventListener("keydown", (e) => {
+  if (help.open) { if (e.key === "Escape") help.close(); return; }
+  const fk = { F1: () => help.showModal(), F2: () => go("calc"), F3: () => go("sales"), F4: () => go("ana"), F8: () => go("menu") };
+  if (fk[e.key]) { e.preventDefault(); fk[e.key](); return; }
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || view !== "calc") return;
+  const k = e.key;
+  if (/^[1-9]$/.test(k)) add(products[+k - 1]);
+  else if (k === "Backspace" && cart.length) { const i = cart.length - 1; change(i, -1); sel = Math.min(i, cart.length - 1); drawBill(); }
+  else if (k === "ArrowUp" && cart.length) { sel = Math.max(0, sel < 0 ? cart.length - 1 : sel - 1); drawBill(); }
+  else if (k === "ArrowDown" && cart.length) { sel = Math.min(cart.length - 1, sel + 1); drawBill(); }
+  else if ((k === "+" || k === "=") && sel >= 0) { change(sel, 1); drawBill(); }
+  else if ((k === "-" || k === "_") && sel >= 0) { change(sel, -1); drawBill(); }
+  else if (k === "Delete" && sel >= 0) { cart.splice(sel, 1); sel = Math.min(sel, cart.length - 1); drawBill(); }
+  else if (k === "Enter") pay();
+  else if (k === "Escape") clearBill();
+  else return;
+  e.preventDefault();
+});
+
+/* ⑦ 로그인 */
+function startApp() {
+  listenProducts();
+  listenSales();
+}
+let started = false;
+let registering = false;
+$("swap").addEventListener("click", () => {
+  registering = !registering;
+  $("goBtn").textContent = registering ? "사용자 등록" : "로그인";
+  $("swap").textContent = registering ? "이미 등록했어요. 로그인" : "처음이신가요? 사용자 등록";
+  $("err").textContent = "";
+});
+const reason = (c) => ({
+  "auth/invalid-credential": "이메일이나 비밀번호가 맞지 않아요.",
+  "auth/wrong-password": "이메일이나 비밀번호가 맞지 않아요.",
+  "auth/user-not-found": "이메일이나 비밀번호가 맞지 않아요.",
+  "auth/invalid-email": "이메일 모양이 맞지 않아요.",
+  "auth/email-already-in-use": "이미 등록된 이메일이에요.",
+  "auth/weak-password": "비밀번호는 여섯 글자 이상으로 해 주세요.",
+  "auth/too-many-requests": "잠시 뒤에 다시 해 주세요.",
+  "auth/network-request-failed": "인터넷 연결을 확인해 주세요."
+}[c] || "오류가 났어요. (" + c + ")");
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!auth) { $("err").textContent = "설정값을 먼저 넣어 주세요."; return; }
+  try {
+    const f = registering ? AU.createUserWithEmailAndPassword : AU.signInWithEmailAndPassword;
+    await f(auth, $("em").value.trim(), $("pw").value);
+    $("pw").value = "";
+  } catch (err) { $("err").textContent = reason(err.code); }
+});
+$("outBtn").addEventListener("click", () => AU.signOut(auth).then(() => location.reload()));
+if (auth) {
+  AU.onAuthStateChanged(auth, (user) => {
+    $("checking").hidden = true;
+    $("login").hidden = !!user;
+    $("app").hidden = !user;
+    if (user && !started) { started = true; startApp(); }
+  });
+} else {
+  $("checking").hidden = true; $("login").hidden = false; $("app").hidden = true;
+  $("err").textContent = "설정값을 먼저 넣어 주세요.";
+}
+
+drawBill();
+</script>
+</body>
+</html>
